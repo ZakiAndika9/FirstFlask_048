@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Form Mahasiswa</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Form Data Mahasiswa</h1>
+        </div>
+        
+        {% if errors %}
+        <div class="error-container">
+            <h3>Terdapat Kesalahan:</h3>
+            <ul class="error-list">
+                {% for error in errors %}
+                <li>{{ error }}</li>
+                {% endfor %}
+            </ul>
+        </div>
+        {% endif %}
+        
+        <form method="POST" action="/" class="form" id="mahasiswaForm">
+            <div class="form-group">
+                <label for="nama" class="form-label">Nama Lengkap</label>
+                <input type="text" id="nama" name="nama" 
+                       class="form-input"
+                       placeholder="Masukkan nama lengkap"
+                       value="{{ nama if nama else '' }}"
+                       pattern="[A-Za-z\s]+"
+                       title="Nama hanya boleh berisi huruf"
+                       required>
+                <div class="validation-hint" id="namaHint">
+                    Nama hanya boleh berisi huruf (tidak boleh angka)
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label for="nim" class="form-label">NIM</label>
+                <input type="text" id="nim" name="nim" 
+                       class="form-input"
+                       placeholder="Masukkan NIM"
+                       value="{{ nim if nim else '' }}"
+                       required>
+                <div class="validation-hint" id="nimHint">
+                    NIM harus berupa angka (tidak boleh huruf)
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label for="kelas" class="form-label">Kelas</label>
+                <select id="kelas" name="kelas" class="form-select" required>
+                    <option value="">-- Pilih Kelas --</option>
+                    {% set kelas_options = ['A', 'B', 'C', 'D', 'E', 'F'] %}
+                    {% for option in kelas_options %}
+                        {% if kelas == option %}
+                            <option value="{{ option }}" selected>Kelas {{ option }}</option>
+                        {% else %}
+                            <option value="{{ option }}">Kelas {{ option }}</option>
+                        {% endif %}
+                    {% endfor %}
+                </select>
+                <div class="validation-hint">
+                    Pilih kelas dari A sampai F
+                </div>
+            </div>
+            
+            <button type="submit" class="submit-btn">
+                Kirim Data
+            </button>
+        </form>
+        
+        {% if hasil and not errors %}
+        <div class="result-container">
+            <div class="result-header">
+                <h2>Data Berhasil Dikirim</h2>
+            </div>
+            
+            <div class="result-content">
+                <div class="result-item">
+                    <span class="result-label">Nama Lengkap:</span>
+                    <span class="result-value">{{ hasil.nama }}</span>
+                </div>
+                
+                <div class="result-item">
+                    <span class="result-label">NIM:</span>
+                    <span class="result-value">{{ hasil.nim }}</span>
+                </div>
+                
+                <div class="result-item">
+                    <span class="result-label">Kelas:</span>
+                    <span class="result-value">Kelas {{ hasil.kelas }}</span>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+    
+    <script>
+        String.prototype.isalpha = function() {
+            return /^[A-Za-z\s]+$/.test(this);
+        };
+        
+     
+        String.prototype.isdigit = function() {
+            return /^\d+$/.test(this);
+        };
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            const namaInput = document.getElementById('nama');
+            const nimInput = document.getElementById('nim');
+            const kelasSelect = document.getElementById('kelas');
+            
+            const namaHint = document.getElementById('namaHint');
+            const nimHint = document.getElementById('nimHint');
+            
+            function updateNamaHint() {
+                const value = namaInput.value.trim();
+
+                const cleanValue = value.replace(/[0-9]/g, '');
+                if (namaInput.value !== cleanValue) {
+                    namaInput.value = cleanValue;
+                }
+                
+                if (value && !value.isalpha()) {
+                    namaHint.textContent = "Nama hanya boleh huruf";
+                    namaHint.className = "validation-hint error";
+                } else if (value) {
+                    namaHint.textContent = "Format nama valid";
+                    namaHint.className = "validation-hint success";
+                } else {
+                    namaHint.textContent = "Nama hanya boleh berisi huruf (tidak boleh angka)";
+                    namaHint.className = "validation-hint";
+                }
+            }
+            
+
+            function updateNimHint() {
+                const value = nimInput.value.trim();
+
+                const cleanValue = value.replace(/[^0-9]/g, '');
+                if (nimInput.value !== cleanValue) {
+                    nimInput.value = cleanValue;
+                }
+                
+                if (value && !value.isdigit()) {
+                    nimHint.textContent = "NIM harus berupa angka";
+                    nimHint.className = "validation-hint error";
+                } else if (value) {
+                    nimHint.textContent = "Format NIM valid";
+                    nimHint.className = "validation-hint success";
+                } else {
+                    nimHint.textContent = "NIM harus berupa angka (tidak boleh huruf)";
+                    nimHint.className = "validation-hint";
+                }
+            }
+            
+            if (namaInput) {
+                namaInput.addEventListener('paste', function(e) {
+                    const pastedText = e.clipboardData.getData('text');
+                    if (/[0-9]/.test(pastedText)) {
+                        e.preventDefault();
+                        alert("Nama tidak boleh mengandung angka!");
+                    }
+                });
+                
+                namaInput.addEventListener('input', updateNamaHint);
+            }
+            
+
+            if (nimInput) {
+                nimInput.addEventListener('input', updateNimHint);
+            }
+            
+
+            if (kelasSelect) {
+                kelasSelect.addEventListener('change', function() {
+                    if (this.value) {
+                        this.style.borderColor = "#27ae60";
+                    } else {
+                        this.style.borderColor = "#ddd";
+                    }
+                });
+            }
+            
+  
+            if (namaInput && namaInput.value) {
+                updateNamaHint();
+            }
+            if (nimInput && nimInput.value) {
+                updateNimHint();
+            }
+        });
+    </script>
+</body>
+</html>
